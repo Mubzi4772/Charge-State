@@ -1,0 +1,57 @@
+#include <Adafruit_CircuitPlayground.h>
+
+int energyState = 0; // 0 = low, 1 = medium, 2 = high
+
+float motionLevel = 0;
+
+void setup() {
+  CircuitPlayground.begin();
+}
+
+void loop() {
+  float x = CircuitPlayground.motionX();
+  float y = CircuitPlayground.motionY();
+  float z = CircuitPlayground.motionZ();
+
+  motionLevel = abs(x) + abs(y) + abs(z);
+
+  if (motionLevel < 20) {
+    energyState = 0;
+  } 
+  else if (motionLevel < 40) {
+    energyState = 1;
+  } 
+  else {
+    energyState = 2;
+  }
+
+  // Over here, I clear the LED's
+  CircuitPlayground.clearPixels();
+
+  //Low Energy
+  if (energyState == 0) {
+    for (int i = 0; i < 10; i++) {
+      CircuitPlayground.setPixelColor(i, 0, 0, 30); // dim blue
+    }
+  }
+
+  //Medium Energy
+  if (energyState == 1) {
+    for (int i = 0; i < 10; i++) {
+      CircuitPlayground.setPixelColor(i, 0, 50, 0); // green
+    }
+  }
+
+  //High Energy
+  if (energyState == 2) {
+    for (int i = 0; i < 10; i++) {
+      CircuitPlayground.setPixelColor(i, 50, 0, 0); // red
+
+      if (random(10) > 7) {
+        CircuitPlayground.playTone(800, 20);
+      }
+    }
+  }
+
+  delay(100);
+}
